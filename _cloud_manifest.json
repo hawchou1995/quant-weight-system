@@ -1,10 +1,10 @@
 {
-  "run_id": "51016264813",
-  "sha": "43543e22a290aa6be597076224a1876386e6c106",
+  "run_id": "51088006355",
+  "sha": "234ecde0965abd595761df9967cdde5daa3a893f",
   "mode": "chain",
   "status": "published-candidate",
-  "ts_cn": "2026-12-22 17:48:54",
-  "today_cn": "2026-12-22",
+  "ts_cn": "2026-12-23 00:04:14",
+  "today_cn": "2026-12-23",
   "chain_rc": 0,
   "g2_fresh": true,
   "runtime_deps": [
@@ -20,8 +20,8 @@
   "files": [
     {
       "name": "dual_system.html",
-      "md5": "40b31133197d",
-      "bytes": 1336861,
+      "md5": "242de63b2c6a",
+      "bytes": 1338094,
       "as_of": "2026-12-22"
     },
     {
@@ -50,7 +50,7 @@
     },
     {
       "name": "review_log.html",
-      "md5": "54196e13b6f9",
+      "md5": "6de0bdb53120",
       "bytes": 46468,
       "as_of": null
     },
@@ -68,25 +68,25 @@
     },
     {
       "name": "short_signals.js",
-      "md5": "334fef8c7db7",
-      "bytes": 1727555,
+      "md5": "b22ef633321a",
+      "bytes": 1727929,
       "as_of": "2026-12-22"
     },
     {
       "name": "enhanced_data.js",
-      "md5": "ab3928790813",
-      "bytes": 323603,
+      "md5": "0d9b3020f182",
+      "bytes": 323617,
       "as_of": "2026-12-22"
     },
     {
       "name": "a5_pool.js",
-      "md5": "b89462fda7e3",
+      "md5": "e35452cb577a",
       "bytes": 33237,
       "as_of": "2026-12-22"
     },
     {
       "name": "market_breadth.js",
-      "md5": "d7aa7b4148c2",
+      "md5": "2ccf5aa5bbcf",
       "bytes": 1306,
       "as_of": "2026-12-22"
     },
@@ -98,20 +98,20 @@
     },
     {
       "name": "sentinel_pool.js",
-      "md5": "aa77b63a3681",
+      "md5": "4e1e8888a6d4",
       "bytes": 16014,
       "as_of": "2026-12-22"
     },
     {
       "name": "sentinel_track.js",
-      "md5": "cc7628b3d0c3",
+      "md5": "73e432521cc5",
       "bytes": 2667,
       "as_of": "2026-12-22"
     },
     {
       "name": "index.html",
-      "md5": "40b31133197d",
-      "bytes": 1336861,
+      "md5": "242de63b2c6a",
+      "bytes": 1338094,
       "as_of": "2026-12-22"
     }
   ],
