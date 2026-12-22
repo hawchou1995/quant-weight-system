@@ -32,6 +32,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 
 BASE = Path(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(BASE))
+from tickflow_dates import ms_to_cst_date
 DATA_DIR = BASE / "data_full"
 TF_API = "https://free-api.tickflow.org/v1/klines/batch"
 BATCH_SIZE = 100          # API 硬上限 100
@@ -108,7 +110,8 @@ def fetch_batch(batch):
             continue
         rows = []
         for i, t in enumerate(d["timestamp"]):
-            dt = datetime.fromtimestamp(t / 1000).strftime("%Y-%m-%d")
+            # 2026-12-22：TickFlow 时间戳是北京零点（前一日 16:00 UTC），固定按 UTC+8 取日期，不依赖本机 TZ
+            dt = ms_to_cst_date(t)
             if dt < "2016-01-01":
                 continue
             vol = d["volume"][i]

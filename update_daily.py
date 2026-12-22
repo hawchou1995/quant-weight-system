@@ -39,6 +39,7 @@ import requests
 
 BASE = Path(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, str(BASE))
+from tickflow_dates import ms_to_cst_date
 import fetch_full_universe as F
 import data_index as DI          # 2026-09-10 吸收 Sequoia-X engine.py 的「断点表+索引」工程写法
 
@@ -162,7 +163,7 @@ def fetch_tickflow_batch(syms):
         if not d or not d.get("timestamp"):
             continue
         df = pd.DataFrame({
-            "date": [pd.Timestamp(t, unit="ms").strftime("%Y-%m-%d") for t in d["timestamp"]],
+            "date": [ms_to_cst_date(t) for t in d["timestamp"]],
             "open": d["open"], "high": d["high"], "low": d["low"], "close": d["close"],
             "volume": [int(v) * 100 if v else 0 for v in d["volume"]],   # 手 → 股
             "amount": d.get("amount") or [0] * len(d["timestamp"]),

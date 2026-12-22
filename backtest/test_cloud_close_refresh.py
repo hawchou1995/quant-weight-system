@@ -107,6 +107,30 @@ class IndexDateTests(unittest.TestCase):
             self.assertTrue(p.read_text(encoding="utf-8").rstrip().endswith("200"))
 
 
+TFDATES = load("closing_tf_dates", "tickflow_dates.py")
+
+
+class TickFlowDateTests(unittest.TestCase):
+    """2026-12-22：TickFlow 时间戳是北京零点（前一日 16:00 UTC），必须按 UTC+8 取日期。
+
+    旧实现（pd.Timestamp(t, unit="ms") / datetime.fromtimestamp(t/1000)）在 UTC runner 上
+    把 2026-12-21 标成 2026-12-20 → 探样判滞后 → 降级源只补池内 → universe_cal 0/20 拒推。
+    """
+
+    def test_beijing_midnight_timestamps_map_to_trade_date(self):
+        # 2026-12-22 实测 API：600000.SH 末 5 根为 12-15..12-21，时间戳均落在北京零点。
+        self.assertEqual(TFDATES.ms_to_cst_date(1797264000000), "2026-12-15")
+        self.assertEqual(TFDATES.ms_to_cst_date(1797782400000), "2026-12-21")
+
+    def test_both_tickflow_fetchers_share_cst_conversion(self):
+        ud = (ROOT / "update_daily.py").read_text(encoding="utf-8")
+        tf = (ROOT / "tickflow_update.py").read_text(encoding="utf-8")
+        self.assertIn('ms_to_cst_date(t) for t in d["timestamp"]', ud)
+        self.assertNotIn('pd.Timestamp(t, unit="ms")', ud)
+        self.assertIn("dt = ms_to_cst_date(t)", tf)
+        self.assertNotIn("datetime.fromtimestamp(t / 1000)", tf)
+
+
 class CloudContractTests(unittest.TestCase):
     def test_legacy_cache_restore_and_save_layout_are_compatible(self):
         doc = yaml.safe_load((ROOT / ".github/workflows/close_refresh_cloud.yml").read_text(encoding="utf-8"))
