@@ -260,6 +260,71 @@ def scan_lag(target_date, use_index=True):
     return lag
 
 
+def calendar_gap_detected(base, data_dir, target_date, sample_n=20, lookback=60):
+    """2026-12-22：检测 data_full 与交易日历（index_000300.csv）之间的市场级历史缺口。
+
+    背景：TickFlow 日期错位期间，链每天都用腾讯批量把当日一根 K 线补上，文件尾日期是新的，
+    但中间整段交易日缺失（11-16..12-18）——只看尾日期的 scan_lag 永远发现不了，
+    universe_cal 却因日历覆盖 0/20 拒推。
+    判据：取日历最近 lookback 个交易日；抽样 active 标的（优先 universe.json，否则均匀抽样），
+    任一交易日缺失 ≥50% 即判市场级缺口（个股停牌/新股上市不会过半）。
+    """
+    idx_p = base / "index_000300.csv"
+    try:
+        cal = []
+        for ln in idx_p.read_text(encoding="utf-8-sig").splitlines():
+            d = ln.split(",")[0].strip()[:10]
+            if len(d) == 10 and d[:4].isdigit() and d[4] == "-":
+                cal.append(d)
+    except Exception:
+        return False
+    cal = sorted({d for d in cal if d <= str(target_date)})[-lookback:]
+    if len(cal) < 2:
+        return False
+    syms = []
+    try:
+        uni = json.loads((base / "backtest" / "wechat_hotspot_leader_0925" / "universe.json").read_text(encoding="utf-8"))
+        for u in sorted(uni.get("universe") or [], key=lambda x: str(x.get("sym", ""))):
+            if (data_dir / (str(u.get("sym", "")) + ".csv")).exists():
+                syms.append(str(u["sym"]))
+            if len(syms) >= sample_n:
+                break
+    except Exception:
+        syms = []
+    if not syms:
+        files = sorted(p for p in data_dir.glob("*.csv") if not p.name.startswith("_"))
+        step = max(1, len(files) // sample_n) if files else 1
+        syms = [p.stem for p in files[::step][:sample_n]]
+    if not syms:
+        return False
+    want = set(cal)
+    have_by = {}
+    for s in syms:
+        try:
+            with open(data_dir / (s + ".csv"), encoding="utf-8", errors="replace") as fh:
+                head = fh.readline().rstrip("\n").split(",")
+                ci = head.index("date") if "date" in head else 0
+                have = set()
+                for ln in fh:
+                    parts = ln.split(",")
+                    if len(parts) > ci:
+                        d = parts[ci].strip()[:10]
+                        if d in want:
+                            have.add(d)
+        except Exception:
+            continue
+        if have:
+            have_by[s] = have
+    if len(have_by) < max(3, len(syms) // 2):
+        return False
+    for d in cal:
+        miss = sum(1 for h in have_by.values() if d not in h)
+        if miss * 2 >= len(have_by):
+            print(f"  [gap] 交易日 {d}：{miss}/{len(have_by)} 只抽样标的缺行 → 判定 data_full 存在市场级历史缺口", flush=True)
+            return True
+    return False
+
+
 def load_pool_codes():
     """当前需保持新鲜的代码集 = 看板池（v9 全量池，2026-08-21 起固定池已去除）+ 两跟踪池（含掉榜标的，backfill 曾漏掉它们）。
     返回 {sym 形如 sh600498} 集合"""
@@ -560,6 +625,21 @@ def main():
         if _bj:
             lag = [x for x in lag if not str(x[0]).startswith("bj")]
             print(f"  跳过北交所 {len(_bj)} 只（不做北交所；--include-bj 可覆盖）", flush=True)
+    # 2026-12-22：data_full 与日历存在市场级历史缺口时，尾日期扫描发现不了（尾日期已是 target）
+    # → 全量 TickFlow 全历史回补；并跳过腾讯单日批量通道（否则只补当日一根，缺口仍在）
+    gap_heal = False
+    if source == "tickflow" and "--no-gap-heal" not in args and calendar_gap_detected(BASE, OUT_DIR, target_date):
+        gap_heal = True
+        print("⚠️ 检测到 data_full 与交易日历存在历史缺口 → 本轮全量 TickFlow 全历史回补（--no-gap-heal 可关）", flush=True)
+        lag = []
+        for _f in sorted(OUT_DIR.glob("*.csv")):
+            if _f.name.startswith("_") or _f.stat().st_size < 100:
+                continue
+            _sym = _f.stem
+            if _sym.startswith("bj") and "--include-bj" not in args:
+                continue
+            lag.append((_sym, "", "", tail_date(_f) or ""))
+        print(f"  全量回补清单：{len(lag)} 只", flush=True)
     # ⚠ 2026-08-19 修复：新浪源连续多日滞后时全市场滞后来高达数千只——
     #    降级源激活（tx）时默认只补「池内 + 跟踪池（含掉榜）」代码，避免 2 小时全量重拉；
     #    需全量重建请显式 --all
@@ -593,7 +673,7 @@ def main():
     #   ① 传「过滤后的 lag syms」→ --limit/--only/--pools-only 语义不被绕过（防意外全市场写盘）
     #   ② 收盘硬门由子脚本保证（时间戳==交易日且 ≥15:00）；写盘后回写 manifest（腾讯子脚本自带、westock 由本块补）
     #   ③ 写后重扫 + 剩余走慢通道：批量失败/部分成功都不会让标的静默丢失（--no-bulk 可整体关闭）
-    if lag and "--no-bulk" not in args:
+    if lag and "--no-bulk" not in args and not gap_heal:
         import subprocess as _sp
         import tempfile as _tfm
         if bulk_source not in ("auto", "tx", "westock"):

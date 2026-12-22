@@ -131,6 +131,53 @@ class TickFlowDateTests(unittest.TestCase):
         self.assertNotIn("datetime.fromtimestamp(t / 1000)", tf)
 
 
+class GapHealTests(unittest.TestCase):
+    """2026-12-22：尾日期新鲜但历史缺口的 data_full 要被识别（否则只靠腾讯补当日一根，缺口永存）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        stub = None
+        try:
+            import akshare  # noqa: F401
+        except Exception:
+            stub = sys.modules.get("akshare")
+            sys.modules["akshare"] = mock.MagicMock()
+        try:
+            cls.ud = load("closing_update_daily", "update_daily.py")
+        finally:
+            if stub is None and "akshare" in sys.modules and isinstance(sys.modules["akshare"], mock.MagicMock):
+                sys.modules.pop("akshare", None)
+
+    def _mk(self, td, drop=None):
+        base = Path(td)
+        data = base / "data_full"
+        data.mkdir()
+        days = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]
+        (base / "index_000300.csv").write_text(
+            "date,open,high,low,close,volume\n" + "\n".join(f"{d},1,1,1,1,1" for d in days) + "\n", encoding="utf-8")
+        for s in ("sh600000", "sh600001", "sh600002", "sh600003"):
+            rows = [d for d in days if not (drop and s in drop and d in drop[s])]
+            (data / f"{s}.csv").write_text(
+                "date,open,high,low,close,volume,amount\n" + "\n".join(f"{d},1,1,1,1,1,1" for d in rows) + "\n",
+                encoding="utf-8")
+        return base, data
+
+    def test_clean_data_has_no_gap(self):
+        with tempfile.TemporaryDirectory() as td:
+            base, data = self._mk(td)
+            self.assertFalse(self.ud.calendar_gap_detected(base, data, "2026-12-04"))
+
+    def test_market_wide_missing_day_is_detected(self):
+        with tempfile.TemporaryDirectory() as td:
+            base, data = self._mk(td, drop={s: {"2026-12-02"} for s in ("sh600000", "sh600001", "sh600002")})
+            self.assertTrue(self.ud.calendar_gap_detected(base, data, "2026-12-04"))
+
+    def test_single_suspended_stock_is_not_a_gap(self):
+        with tempfile.TemporaryDirectory() as td:
+            base, data = self._mk(td, drop={"sh600000": {"2026-12-02"}})
+            self.assertFalse(self.ud.calendar_gap_detected(base, data, "2026-12-04"))
+
+
 class CloudContractTests(unittest.TestCase):
     def test_legacy_cache_restore_and_save_layout_are_compatible(self):
         doc = yaml.safe_load((ROOT / ".github/workflows/close_refresh_cloud.yml").read_text(encoding="utf-8"))
