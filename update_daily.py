@@ -325,6 +325,21 @@ def calendar_gap_detected(base, data_dir, target_date, sample_n=20, lookback=60)
     return False
 
 
+def pools_only_mode(args, source):
+    """2026-12-22：腾讯降级源（tx）在批量通道可用时不再预过滤到池内。
+
+    背景：run 51003597159（15:48 北京）TickFlow 当日 K 线尚未发布（返回 12-21 < 期望 12-22），
+    回退 tx 后又因旧规则只补池内 113 只 → 全市场 12-22 仍缺 → universe_cal 0/20 拒推。
+    批量通道（腾讯 400 码/请求）可秒级补全市场，慢通道 8 线程全量约 12-15 分钟也能兜住。
+    仅显式 --pools-only，或未 --all 且关闭批量通道（--no-bulk）时仍限池内（旧兜底语义）。
+    """
+    if "--pools-only" in args:
+        return True
+    if "--all" in args:
+        return False
+    return source == "tx" and "--no-bulk" in args
+
+
 def load_pool_codes():
     """当前需保持新鲜的代码集 = 看板池（v9 全量池，2026-08-21 起固定池已去除）+ 两跟踪池（含掉榜标的，backfill 曾漏掉它们）。
     返回 {sym 形如 sh600498} 集合"""
@@ -643,7 +658,7 @@ def main():
     # ⚠ 2026-08-19 修复：新浪源连续多日滞后时全市场滞后来高达数千只——
     #    降级源激活（tx）时默认只补「池内 + 跟踪池（含掉榜）」代码，避免 2 小时全量重拉；
     #    需全量重建请显式 --all
-    pools_only = "--pools-only" in args or ("--all" not in args and source == "tx")
+    pools_only = pools_only_mode(args, source)
     if pools_only:
         _psyms = load_pool_codes()
         _before = len(lag)

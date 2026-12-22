@@ -177,6 +177,14 @@ class GapHealTests(unittest.TestCase):
             base, data = self._mk(td, drop={"sh600000": {"2026-12-02"}})
             self.assertFalse(self.ud.calendar_gap_detected(base, data, "2026-12-04"))
 
+    def test_tx_fallback_covers_whole_market_when_bulk_enabled(self):
+        # TickFlow 盘后延迟时回退 tx：批量通道可用 → 不限池（全市场补当日）；只有显式限池或 --no-bulk 才限池
+        self.assertFalse(self.ud.pools_only_mode([], "tx"))
+        self.assertTrue(self.ud.pools_only_mode(["--no-bulk"], "tx"))
+        self.assertFalse(self.ud.pools_only_mode(["--all"], "tx"))
+        self.assertFalse(self.ud.pools_only_mode([], "tickflow"))
+        self.assertTrue(self.ud.pools_only_mode(["--pools-only"], "sina"))
+
 
 class CloudContractTests(unittest.TestCase):
     def test_legacy_cache_restore_and_save_layout_are_compatible(self):
