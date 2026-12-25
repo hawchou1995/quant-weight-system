@@ -1,10 +1,10 @@
 {
-  "run_id": "51607703573",
-  "sha": "b60c9bfdd0d0c2105ad90fdfb4f6eeaa0b2fd2a2",
+  "run_id": "51801001259",
+  "sha": "db4417e28efccf54a98577d4ea2f1a1cc1c612ca",
   "mode": "chain",
   "status": "published-candidate",
-  "ts_cn": "2026-12-24 23:46:00",
-  "today_cn": "2026-12-24",
+  "ts_cn": "2026-12-25 23:37:00",
+  "today_cn": "2026-12-25",
   "chain_rc": 0,
   "g2_fresh": true,
   "runtime_deps": [
@@ -20,9 +20,9 @@
   "files": [
     {
       "name": "dual_system.html",
-      "md5": "b0a297e9783e",
-      "bytes": 1338015,
-      "as_of": "2026-12-24"
+      "md5": "9d16f2bb47a4",
+      "bytes": 1343271,
+      "as_of": "2026-12-25"
     },
     {
       "name": "short_v3_fund_slip20_summary.json",
@@ -50,7 +50,7 @@
     },
     {
       "name": "review_log.html",
-      "md5": "2f4d40db8eca",
+      "md5": "2d7adfcbd5da",
       "bytes": 46468,
       "as_of": null
     },
@@ -68,27 +68,27 @@
     },
     {
       "name": "short_signals.js",
-      "md5": "b65bd709952e",
-      "bytes": 1710452,
-      "as_of": "2026-12-24"
+      "md5": "879d779e9a53",
+      "bytes": 1696252,
+      "as_of": "2026-12-25"
     },
     {
       "name": "enhanced_data.js",
-      "md5": "695926b32613",
-      "bytes": 313860,
-      "as_of": "2026-12-24"
+      "md5": "aaf2fba3e31f",
+      "bytes": 303429,
+      "as_of": "2026-12-25"
     },
     {
       "name": "a5_pool.js",
-      "md5": "5ba22b042769",
-      "bytes": 53073,
-      "as_of": "2026-12-24"
+      "md5": "77273c456282",
+      "bytes": 30878,
+      "as_of": "2026-12-25"
     },
     {
       "name": "market_breadth.js",
-      "md5": "205801f669a3",
-      "bytes": 1307,
-      "as_of": "2026-12-24"
+      "md5": "3c69acd256fa",
+      "bytes": 1303,
+      "as_of": "2026-12-25"
     },
     {
       "name": "market_weather.js",
@@ -98,21 +98,21 @@
     },
     {
       "name": "sentinel_pool.js",
-      "md5": "36e52f7d79cf",
-      "bytes": 16022,
-      "as_of": "2026-12-24"
+      "md5": "6f2be81c4871",
+      "bytes": 16014,
+      "as_of": "2026-12-25"
     },
     {
       "name": "sentinel_track.js",
-      "md5": "d7e4b6b88267",
-      "bytes": 2676,
-      "as_of": "2026-12-24"
+      "md5": "b04936a8e585",
+      "bytes": 2667,
+      "as_of": "2026-12-25"
     },
     {
       "name": "index.html",
-      "md5": "b0a297e9783e",
-      "bytes": 1338015,
-      "as_of": "2026-12-24"
+      "md5": "9d16f2bb47a4",
+      "bytes": 1343271,
+      "as_of": "2026-12-25"
     }
   ],
   "hpdk_fresh": {
@@ -120,5 +120,5 @@
     "backtest/hpdk_paper.json": "ok",
     "backtest/hpdk_oos_view.json": "ok"
   },
-  "hpdk_expect": "2026-12-24"
+  "hpdk_expect": "2026-12-25"
 }
