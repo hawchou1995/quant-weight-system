@@ -1,10 +1,10 @@
 {
-  "run_id": "52492256166",
+  "run_id": "52555255470",
   "sha": "34f488b57559c99b08e371bb036e8c872df5df44",
   "mode": "chain",
   "status": "published-candidate",
-  "ts_cn": "2026-12-29 18:13:40",
-  "today_cn": "2026-12-29",
+  "ts_cn": "2026-12-30 00:35:19",
+  "today_cn": "2026-12-30",
   "chain_rc": 0,
   "g2_fresh": true,
   "runtime_deps": [
@@ -20,8 +20,8 @@
   "files": [
     {
       "name": "dual_system.html",
-      "md5": "5826bdf719c5",
-      "bytes": 1435413,
+      "md5": "af10e5a89b17",
+      "bytes": 1436386,
       "as_of": "2026-12-29"
     },
     {
@@ -50,7 +50,7 @@
     },
     {
       "name": "review_log.html",
-      "md5": "608b81aaef1b",
+      "md5": "63d7fd87b2ad",
       "bytes": 46468,
       "as_of": null
     },
@@ -68,25 +68,25 @@
     },
     {
       "name": "short_signals.js",
-      "md5": "18e0b7ae64c4",
-      "bytes": 1683319,
+      "md5": "1a485df766f2",
+      "bytes": 1682160,
       "as_of": "2026-12-29"
     },
     {
       "name": "enhanced_data.js",
-      "md5": "2e4c845e7683",
-      "bytes": 323752,
+      "md5": "f80e34486a40",
+      "bytes": 323773,
       "as_of": "2026-12-29"
     },
     {
       "name": "a5_pool.js",
-      "md5": "1416725acc75",
+      "md5": "7300c19d482f",
       "bytes": 49863,
       "as_of": "2026-12-29"
     },
     {
       "name": "market_breadth.js",
-      "md5": "d262427113d5",
+      "md5": "9f96b815cc58",
       "bytes": 1307,
       "as_of": "2026-12-29"
     },
@@ -98,20 +98,20 @@
     },
     {
       "name": "sentinel_pool.js",
-      "md5": "002be9b2d042",
+      "md5": "1e774c7f2cf8",
       "bytes": 16022,
       "as_of": "2026-12-29"
     },
     {
       "name": "sentinel_track.js",
-      "md5": "2235605b009e",
+      "md5": "8cc5edd4a240",
       "bytes": 2676,
       "as_of": "2026-12-29"
     },
     {
       "name": "index.html",
-      "md5": "5826bdf719c5",
-      "bytes": 1435413,
+      "md5": "af10e5a89b17",
+      "bytes": 1436386,
       "as_of": "2026-12-29"
     }
   ],
